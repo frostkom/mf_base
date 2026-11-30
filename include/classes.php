@@ -2,36 +2,36 @@
 
 class mf_base
 {
-	var $post_type = __CLASS__;
-	var $meta_prefix;
-	var $chmod_dir = 0755;
-	var $chmod_file = 0644;
-	var $memory_limit_base = 200;
-	var $upload_max_filesize_base = 20;
-	var $post_max_size_base = 20;
-	var $memory_limit = "";
-	var $upload_max_filesize = "";
-	var $post_max_size = "";
-	var $memory_limit_current = "";
-	var $post_max_size_current = "";
-	var $upload_max_filesize_current = "";
-	var $data = [];
-	var $templates = [];
-	var $ftp_size = 0;
-	var $ftp_size_folders = [];
-	var $template_lost_connection = false;
-	var $template_loading = false;
-	var $server_type = "";
-	var $phpmailer_temp = [];
-	var $file_warning;
-	var $arr_uploads_ignore_folder;
-	var $file_name = "";
-	var $arr_post_types = [];
-	var $arr_public_posts = [];
-	var $arr_cache_query = [];
-	var $last_query;
-	var $footer_output;
-	var $github_debug;
+	public $post_type = __CLASS__;
+	public $meta_prefix;
+	public $chmod_dir = 0755;
+	public $chmod_file = 0644;
+	public $memory_limit_base = 200;
+	public $upload_max_filesize_base = 20;
+	public $post_max_size_base = 20;
+	public $memory_limit = "";
+	public $upload_max_filesize = "";
+	public $post_max_size = "";
+	public $memory_limit_current = "";
+	public $post_max_size_current = "";
+	public $upload_max_filesize_current = "";
+	public $data = [];
+	public $templates = [];
+	public $ftp_size = 0;
+	public $ftp_size_folders = [];
+	public $template_lost_connection = false;
+	public $template_loading = false;
+	public $server_type = "";
+	public $phpmailer_temp = [];
+	public $file_warning;
+	public $arr_uploads_ignore_folder;
+	public $file_name = "";
+	public $arr_post_types = [];
+	public $arr_public_posts = [];
+	public $arr_cache_query = [];
+	public $last_query;
+	public $footer_output;
+	public $github_debug;
 
 	function __construct()
 	{
@@ -442,7 +442,7 @@ class mf_base
 				{
 					$is_super_admin = $is_admin = $is_editor = $is_author = $is_contributor = $is_subscriber = true;
 
-					define('ALLOW_UNFILTERED_UPLOADS', true);
+					//define('ALLOW_UNFILTERED_UPLOADS', true);
 				}
 
 				else if(current_user_can('manage_options'))
@@ -2023,7 +2023,6 @@ class mf_base
 		mf_enqueue_style('style_base_wp', $plugin_include_url."style_wp.css");
 		mf_enqueue_script('script_base_wp', $plugin_include_url."script_wp.js", array(
 			'ajax_url' => admin_url('admin-ajax.php'),
-			'toggle_all_data_text' => __("Toggle All Data", 'lang_base'),
 		));
 
 		if($pagenow == 'options-general.php' && check_var('page') == BASE_OPTIONS_PAGE)
@@ -3128,7 +3127,17 @@ class mf_base
 	function load_script_confirm()
 	{
 		$plugin_include_url = plugin_dir_url(__FILE__);
-		mf_enqueue_script('script_base_confirm', $plugin_include_url."script_confirm.js", array('confirm_question' => __("Are you sure?", 'lang_base')));
+		mf_enqueue_script('script_base_confirm', $plugin_include_url."script_confirm.js", array(
+			'confirm_question' => __("Are you sure?", 'lang_base'),
+		));
+	}
+
+	function load_script_tables()
+	{
+		$plugin_include_url = plugin_dir_url(__FILE__);
+		mf_enqueue_script('script_base_tables', $plugin_include_url."script_tables.js", array(
+			'toggle_all_data_text' => __("Toggle All Data", 'lang_base'),
+		));
 	}
 
 	function load_overlay()
@@ -3936,12 +3945,12 @@ class mf_base
 
 class mf_cron
 {
-	var $schedules;
-	var $type = "";
-	var $date_start;
-	var $upload_path;
-	var $file = "";
-	var $is_running = "";
+	public $schedules;
+	public $type = "";
+	public $date_start;
+	public $upload_path;
+	public $file = "";
+	public $is_running = "";
 
 	function __construct()
 	{
@@ -4048,7 +4057,7 @@ class mf_cron
 
 class recommend_plugin
 {
-	var $message = "";
+	public $message = "";
 
 	function get_install_link_tags($require_url, $required_name)
 	{
@@ -4123,28 +4132,28 @@ if(!class_exists('WP_List_Table'))
 
 class mf_list_table extends WP_List_Table
 {
-	var $arr_settings;
-	var $post_type = '';
-	var $table;
-	var $orderby_default = "post_title";
-	var $orderby_default_order = "ASC";
+	public $arr_settings;
+	public $post_type = '';
+	public $table;
+	public $orderby_default = "post_title";
+	public $orderby_default_order = "ASC";
 
-	var $views = [];
-	var $columns = [];
-	var $sortable_columns = [];
-	var $data = "";
-	var $data_full = "";
-	var $num_rows = 0;
-	var $query_join = "";
-	var $query_where = "";
-	var $search;
-	var $search_like;
-	var $search_key = 's';
-	var $orderby;
-	var $order;
-	var $page;
-	var $total_pages = "";
-	var $debug = "";
+	public $views = [];
+	public $columns = [];
+	public $sortable_columns = [];
+	public $data = "";
+	public $data_full = "";
+	public $num_rows = 0;
+	public $query_join = "";
+	public $query_where = "";
+	public $search;
+	public $search_like;
+	public $search_key = 's';
+	public $orderby;
+	public $order;
+	public $page;
+	public $total_pages = "";
+	public $debug = "";
 
 	function filter_search_before_like($string)
 	{
@@ -5000,9 +5009,9 @@ class settings_page
 
 class mf_microtime
 {
-	var $time_limit;
-	var $now;
-	var $time_orig;
+	public $time_limit;
+	public $now;
+	public $time_orig;
 
 	function __construct($data = [])
 	{
@@ -5051,8 +5060,8 @@ class mf_microtime
 
 class mf_font_icons
 {
-	var $id;
-	var $fonts = [];
+	public $id;
+	public $fonts = [];
 
 	function __construct($id = "")
 	{
@@ -5231,24 +5240,24 @@ class mf_font_icons
 
 class mf_export
 {
-	var $has_excel_support;
-	var $dir_exists = true;
-	var $plugin;
-	var $name;
-	var $arr_columns = [];
-	var $order_by;
-	var $do_export;
-	var $type;
-	var $format;
-	var $data;
-	var $upload_path;
-	var $upload_url;
-	var $type_name = '';
-	var $types = [];
-	var $formats;
-	var $file_name;
-	var $add_date = true;
-	var $add_hash = true;
+	public $has_excel_support;
+	public $dir_exists = true;
+	public $plugin;
+	public $name;
+	public $arr_columns = [];
+	public $order_by;
+	public $do_export;
+	public $type;
+	public $format;
+	public $data;
+	public $upload_path;
+	public $upload_url;
+	public $type_name = '';
+	public $types = [];
+	public $formats;
+	public $file_name;
+	public $add_date = true;
+	public $add_hash = true;
 
 	function __construct($data = [])
 	{
@@ -5649,45 +5658,45 @@ class mf_export
 
 class mf_import
 {
-	var $prefix;
-	var $table = '';
-	var $post_type = '';
-	var $arr_actions = [];
-	var $columns = [];
-	var $unique_columns = [];
-	var $validate_columns = [];
-	var $row_separator = "
+	public $prefix;
+	public $table = '';
+	public $post_type = '';
+	public $arr_actions = [];
+	public $columns = [];
+	public $unique_columns = [];
+	public $validate_columns = [];
+	public $row_separator = "
 ";
-	var $is_run = false;
-	var $unique_check = "OR";
-	var $has_excel_support;
-	var $save_result;
-	var $result = [];
-	var $rows_updated = 0;
-	var $rows_up_to_date = 0;
-	var $rows_inserted = 0;
-	var $rows_not_inserted = 0;
-	var $rows_deleted = 0;
-	var $rows_not_deleted = 0;
-	var $rows_exists = 0;
-	var $rows_not_exists = 0;
-	var $has_unchanged_data;
-	var $query_base_where;
-	var $table_id;
-	var $query_set;
-	var $query_where_first;
-	var $query_where;
-	var $query_option;
-	var $current_column;
-	var $columns_for_select;
-	var $data;
-	var $file_name;
-	var $file_location;
-	var $action;
-	var $skip_header;
-	var $text;
-	var $text_filtered;
-	var $value_separator;
+	public $is_run = false;
+	public $unique_check = "OR";
+	public $has_excel_support;
+	public $save_result;
+	public $result = [];
+	public $rows_updated = 0;
+	public $rows_up_to_date = 0;
+	public $rows_inserted = 0;
+	public $rows_not_inserted = 0;
+	public $rows_deleted = 0;
+	public $rows_not_deleted = 0;
+	public $rows_exists = 0;
+	public $rows_not_exists = 0;
+	public $has_unchanged_data;
+	public $query_base_where;
+	public $table_id;
+	public $query_set;
+	public $query_where_first;
+	public $query_where;
+	public $query_option;
+	public $current_column;
+	public $columns_for_select;
+	public $data;
+	public $file_name;
+	public $file_location;
+	public $action;
+	public $skip_header;
+	public $text;
+	public $text_filtered;
+	public $value_separator;
 
 	function __construct()
 	{
@@ -6632,9 +6641,9 @@ class mf_import
 
 class mf_encryption
 {
-	var $key;
-	var $encrypt_method;
-	var $iv;
+	public $key;
+	public $encrypt_method;
+	public $iv;
 
 	function __construct($type)
 	{

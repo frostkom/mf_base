@@ -3,7 +3,7 @@
 Plugin Name: MF Base
 Plugin URI: https://github.com/frostkom/mf_base
 Description: Add base functionality and security improvements
-Version: 1.2.13.25
+Version: 1.2.13.26
 Licence: GPLv2 or later
 Author: Martin Fors
 Author URI: https://martinfors.se
@@ -105,6 +105,7 @@ add_filter('filter_is_indexed', array($obj_base, 'filter_is_indexed'), 10, 2);
 add_action('load_font_awesome', array($obj_base, 'load_font_awesome'));
 add_action('load_script_required', array($obj_base, 'load_script_required'));
 add_action('load_script_confirm', array($obj_base, 'load_script_confirm'));
+add_action('load_script_tables', array($obj_base, 'load_script_tables'));
 add_action('load_lightbox', array($obj_base, 'load_lightbox'));
 add_action('load_notification', array($obj_base, 'load_notification'));
 add_action('load_tabs', array($obj_base, 'load_tabs'));

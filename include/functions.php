@@ -4845,6 +4845,11 @@ function get_post_children($data, &$arr_data = [])
 
 	if(!isset($data['current_id'])){		$data['current_id'] = '';}
 
+	$data['order'] = ((isset($data['order']) && in_array(strtoupper($data['order']), ['ASC', 'DESC'], true)) ? strtoupper($data['order']) : 'ASC');
+
+	$allowed_order_by = ['menu_order', 'post_title', 'post_date', 'ID', 'post_modified'];
+	$data['order_by'] = ((isset($data['order_by']) && in_array($data['order_by'], $allowed_order_by, true)) ? $data['order_by'] : 'menu_order');
+
 	$exclude_post_status = array('auto-draft', 'ignore', 'inherit', 'trash');
 
 	if($data['add_choose_here'] == true)
@@ -4873,7 +4878,7 @@ function get_post_children($data, &$arr_data = [])
 		$query_where .= ($query_where != '' ? " AND " : "")."post_status NOT IN('".implode("','", $exclude_post_status)."')";
 	}
 
-	if(count($data['include']) > 0)
+	/*if(count($data['include']) > 0)
 	{
 		$query_where .= ($query_where != '' ? " AND " : "")."ID IN('".implode("','", $data['include'])."')";
 	}
@@ -4881,7 +4886,28 @@ function get_post_children($data, &$arr_data = [])
 	if(count($data['exclude']) > 0)
 	{
 		$query_where .= ($query_where != '' ? " AND " : "")."ID NOT IN('".implode("','", $data['exclude'])."')";
+	}*/
+
+	if(isset($data['include']) && is_array($data['include']) && count($data['include']) > 0)
+	{
+		$clean_include = array_filter(array_map('intval', $data['include']));
+
+		if(!empty($clean_include))
+		{
+			$query_where .= ($query_where != '' ? " AND " : "") . "ID IN (" . implode(',', $clean_include) . ")";
+		}
 	}
+
+	if(isset($data['exclude']) && is_array($data['exclude']) && count($data['exclude']) > 0)
+	{
+		$clean_exclude = array_filter(array_map('intval', $data['exclude']));
+
+		if(!empty($clean_exclude))
+		{
+			$query_where .= ($query_where != '' ? " AND " : "") . "ID NOT IN (" . implode(',', $clean_exclude) . ")";
+		}
+	}
+
 
 	if(count($data['meta']) > 0)
 	{

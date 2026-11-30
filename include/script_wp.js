@@ -1,14 +1,5 @@
 jQuery(function($)
 {
-	/* Hide Notice Info */
-	/*$(".notice-info.is-dismissible").each(function()
-	{
-		if($(this).attr("data-dismissible") == 'license-5')
-		{
-			$(this).addClass('hide');
-		}
-	});*/
-
 	/* Search */
 	var dom_form = $("form .search-box input[type='search']"),
 		action = dom_form.parents("form").attr('rel');
@@ -46,63 +37,6 @@ jQuery(function($)
 				result_left_new = (result_left - (result_width - search_width));
 
 			dom_result.css({'left': result_left_new + 'px'});
-		});
-	}
-
-	/* Tables */
-	$(".tablenav .actions").each(function()
-	{
-		if($(this).children().length == 0)
-		{
-			$(this).addClass('hide');
-		}
-	});
-
-	var dom_tables = $(".wp-list-table");
-
-	if(dom_tables.length > 0)
-	{
-		dom_tables.removeClass('fixed').find("tr").each(function()
-		{
-			var self = $(this);
-
-			if(self.find(".set_tr_color").length > 0)
-			{
-				self.find(".set_tr_color").each(function()
-				{
-					var add_class = $(this).attr('rel');
-
-					if(add_class != '')
-					{
-						self.addClass(add_class);
-					}
-				});
-			}
-		});
-	}
-
-	var dom_obj_toggle = $(".view_data i");
-
-	if(dom_obj_toggle.length > 0)
-	{
-		function toggle_data(dom_obj)
-		{
-			dom_obj.toggleClass('fa-eye-slash fa-eye').parents("tr").next("tr").toggleClass('hide');
-		}
-
-		$(".wrap > h2:first-child").append("<a href='#' class='add-new-h2 toggle_all_data'>" + script_base_wp.toggle_all_data_text + "</a>");
-
-		$(".toggle_all_data").on('click', function()
-		{
-			toggle_data(dom_obj_toggle);
-		});
-
-		dom_obj_toggle.on('click', function()
-		{
-			var dom_obj = $(this);
-
-			toggle_data(dom_obj.parents("tr").siblings("tr").find(".view_data .fa-eye-slash"));
-			toggle_data(dom_obj);
 		});
 	}
 

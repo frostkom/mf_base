@@ -6642,59 +6642,72 @@ class mf_import
 class mf_encryption
 {
 	public $key;
-	public $encrypt_method;
+	public $encrypt_method = 'AES-256-CBC';
 	public $iv;
+	protected $type;
+	protected $salt;
 
 	function __construct($type)
 	{
-		$this->set_key($type);
+		$this->type = $type;
 
-		if(function_exists('mcrypt_create_iv') && function_exists('mcrypt_get_iv_size'))
+		if(defined('AUTH_KEY') && AUTH_KEY != '')
 		{
-			$this->iv = @mcrypt_create_iv(@mcrypt_get_iv_size(MCRYPT_RIJNDAEL_256, MCRYPT_MODE_ECB), MCRYPT_RAND);
+			$this->salt = AUTH_KEY;
 		}
 
+		else if(defined('LOGGED_IN_KEY') && LOGGED_IN_KEY != '')
+		{
+			$this->salt = LOGGED_IN_KEY;
+		}
+		
 		else
 		{
-			$this->encrypt_method = 'AES-256-CBC';
-
-			if(!in_array($this->encrypt_method, openssl_get_cipher_methods()) && !in_array(strtolower($this->encrypt_method), openssl_get_cipher_methods()))
-			{
-				do_log(__CLASS__.": ".$this->encrypt_method." does not exist in ".var_export(openssl_get_cipher_methods(), true));
-			}
-
-			$this->iv = substr(hash('sha256', $this->key), 0, 16);
+			$this->salt = 'mf_default_fallback_salt';
 		}
+
+		$this->set_key($type);
 	}
 
 	function set_key($type)
 	{
+		$this->key = hash_hmac('sha256', "mf_crypt_".$type, $this->salt);
+	}
+
+	protected function get_legacy_key($key_input)
+	{
 		if(function_exists('mcrypt_encrypt'))
 		{
-			$this->key = substr("mf_crypt".$type, 0, 32);
+			return substr("mf_crypt".$key_input, 0, 32);
 		}
 
-		else
-		{
-			$this->key = hash('sha256', "mf_crypt".$type);
-		}
+		return hash('sha256', "mf_crypt".$key_input);
 	}
 
 	function encrypt($text, $key = '')
 	{
-		if($key != '')
+		if($text === '' || $text === null)
 		{
-			$this->set_key($key);
+			return $text;
+		}
+
+		$key_used = ($key != '') ? hash_hmac('sha256', "mf_crypt_".$key, $this->salt) : $this->key;
+
+		if(function_exists('openssl_encrypt'))
+		{
+			$iv = openssl_random_pseudo_bytes(16);
+			$encrypted = openssl_encrypt($text, $this->encrypt_method, $key_used, OPENSSL_RAW_DATA, $iv);
+
+			if($encrypted !== false)
+			{
+				return 'mf$2$'.base64_encode($iv.$encrypted);
+			}
 		}
 
 		if(function_exists('mcrypt_encrypt'))
 		{
-			$text = base64_encode(mcrypt_encrypt(MCRYPT_RIJNDAEL_256, $this->key, $text, MCRYPT_MODE_ECB, $this->iv));
-		}
-
-		else
-		{
-			$text = base64_encode(openssl_encrypt($text, $this->encrypt_method, $this->key, 0, $this->iv));
+			$iv = @mcrypt_create_iv(@mcrypt_get_iv_size(MCRYPT_RIJNDAEL_256, MCRYPT_MODE_ECB), MCRYPT_RAND);
+			return base64_encode(mcrypt_encrypt(MCRYPT_RIJNDAEL_256, substr($key_used, 0, 32), $text, MCRYPT_MODE_ECB, $iv));
 		}
 
 		return $text;
@@ -6702,21 +6715,54 @@ class mf_encryption
 
 	function decrypt($text, $key = '')
 	{
-		if($text != '' && strlen($text) >= 24)
+		if($text === '' || $text === null)
 		{
-			if($key != '')
+			return $text;
+		}
+
+		if(strpos($text, 'mf$2$') === 0)
+		{
+			$raw_payload = base64_decode(substr($text, 5));
+
+			if(strlen($raw_payload) > 16)
 			{
-				$this->set_key($key);
+				$iv = substr($raw_payload, 0, 16);
+				$ciphertext = substr($raw_payload, 16);
+				$key_used = ($key != '') ? hash_hmac('sha256', "mf_crypt_".$key, $this->salt) : $this->key;
+
+				$decrypted = openssl_decrypt($ciphertext, $this->encrypt_method, $key_used, OPENSSL_RAW_DATA, $iv);
+
+				if($decrypted !== false)
+				{
+					return $decrypted;
+				}
+			}
+		}
+
+		if(strlen($text) >= 24)
+		{
+			$legacy_init_key = $this->get_legacy_key($this->type);
+			$legacy_used_key = ($key != '') ? $this->get_legacy_key($key) : $legacy_init_key;
+			$legacy_iv = substr(hash('sha256', $legacy_init_key), 0, 16);
+
+			if(function_exists('openssl_decrypt'))
+			{
+				$decrypted = openssl_decrypt(base64_decode($text), $this->encrypt_method, $legacy_used_key, 0, $legacy_iv);
+
+				if($decrypted !== false && $decrypted !== '')
+				{
+					return $decrypted;
+				}
 			}
 
-			if(function_exists('mcrypt_encrypt'))
+			if(function_exists('mcrypt_decrypt'))
 			{
-				$text = trim(@mcrypt_decrypt(MCRYPT_RIJNDAEL_256, $this->key, base64_decode($text), MCRYPT_MODE_ECB, $this->iv));
-			}
+				$decrypted = trim(@mcrypt_decrypt(MCRYPT_RIJNDAEL_256, $legacy_used_key, base64_decode($text), MCRYPT_MODE_ECB, $legacy_iv));
 
-			else
-			{
-				$text = openssl_decrypt(base64_decode($text), $this->encrypt_method, $this->key, 0, $this->iv);
+				if($decrypted !== '')
+				{
+					return $decrypted;
+				}
 			}
 		}
 

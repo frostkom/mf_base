@@ -387,10 +387,23 @@ class mf_base
 	{
 		global $wpdb;
 
-		switch($_SERVER['REQUEST_URI'])
+		$request_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+
+		switch($request_path)
 		{
-			case '/llm.txt':
-			case '/llms.txt':
+			case 'my_ip':
+				header("Content-Type: application/json");
+				header("Cache-Control: no-cache, must-revalidate");
+
+				echo json_encode(array(
+					'success' => true,
+					'ip' => apply_filters('get_current_visitor_ip', ''),
+				));
+				exit;
+			break;
+
+			case 'llm.txt':
+			case 'llms.txt':
 				header('Content-Type: text/plain');
 
 				echo "# AI Reference List\r\n";
@@ -419,8 +432,8 @@ class mf_base
 				exit;
 			break;
 
-			case '/.well-known/security.txt':
-			case '/security.txt':
+			case '.well-known/security.txt':
+			case 'security.txt':
 				header('Content-Type: text/plain');
 
 				echo "Contact: mailto:security@martinfors.se\r\n"
@@ -3535,8 +3548,8 @@ class mf_base
 						."	RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]\r\n"
 						."\r\n";
 
-						$update_with .= "	RewriteRule ^my_ip$ ".$subfolder."wp-content/plugins/mf_base/include/api/?type=my_ip [L]\r\n"
-						."\r\n";
+						/*$update_with .= "	RewriteRule ^my_ip$ ".$subfolder."wp-content/plugins/mf_base/include/api/?type=my_ip [L]\r\n"
+						."\r\n";*/
 
 						// Disable execution of PHP files in wp-includes
 						if(!is_multisite())
@@ -3592,12 +3605,13 @@ class mf_base
 
 					."index \"index.php\";\r\n"
 					."autoindex off;\r\n"
-					."server_tokens off;\r\n"
+					."server_tokens off;";
+					/*."\r\n"
 					."\r\n"
 
 					."location = /my_ip {\r\n"
 						."	rewrite ^(.*)$ ".$subfolder."wp-content/plugins/mf_base/include/api/?type=my_ip break;\r\n"
-					."}";
+					."}"*/;
 				break;
 			}
 		}

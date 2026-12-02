@@ -31,6 +31,12 @@ html
 	white-space: nowrap;
 }
 
+	.nowrap > * + *
+	{
+		display: inline-block;
+		margin-left: .5em;
+	}
+
 .overflow
 {
 	overflow: hidden;

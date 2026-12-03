@@ -5012,7 +5012,7 @@ function get_post_children($data, &$arr_data = [])
 
 function format_phone_no($string)
 {
-	return "tel:".preg_replace("/[^\d]/", "", $string);
+	return esc_url("tel:".preg_replace("/[^\d]/", "", $string));
 }
 
 function month_name($data, $ucfirst = 1)
